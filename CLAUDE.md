@@ -151,8 +151,9 @@ The app is an installable PWA that must keep working with no network during a ru
   treadmill's buttons and starved the STATUS polls),
   cooldown/stage transitions, pause/resume time-shift arithmetic (STOP on the treadmill's own console only
   pauses the run and START there resumes it — only the app's Stop ends a run; losing the treadmill's
-  connection pauses it too, `useRunningLoop` keeps silently reconnecting and Resume reconnects first; nothing
-  is controlled while paused, and a resume picks up at the belt speed the stop interrupted, via the
+  connection pauses it too, and then only Resume in the app (which reconnects first) resumes it — nothing
+  reconnects in the background, and a belt-side resume needs a belt really moving (`btRunning` > 0 km/h),
+  not the countdown or what a console waking from power saving reports; nothing is controlled while paused, and a resume picks up at the belt speed the stop interrupted, via the
   controller's `resumeAt`), and
   telemetry buffering (flushed to
   `/api/runs/:id` every 30s and on stop/disconnect). Reads/writes the same Jotai atoms the UI observes.

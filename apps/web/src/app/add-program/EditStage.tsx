@@ -9,7 +9,7 @@ import IconButton from '@mui/material/IconButton';
 import Paper from '@mui/material/Paper';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { Stage, StageType, Timespan } from '@runner/core';
+import { MultiplyStage, Stage, StageType, Timespan } from '@runner/core';
 import dayjs from 'dayjs';
 import { useAtom, useSetAtom } from 'jotai';
 import _ from 'lodash';
@@ -163,9 +163,11 @@ function StageEdit(props: Readonly<{ stage: Stage; index: number; onStageChanged
 }
 
 function MultiplyStageEdit() {
-  const [stage, setStage] = useAtom(editingSectionAtom);
+  const [editing, setEditing] = useAtom(editingSectionAtom);
 
-  if (!stage) return null;
+  if (!editing) return null;
+  const stage = editing.block;
+  const setStage = (update: () => MultiplyStage) => setEditing({ ...editing, block: update() });
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
@@ -235,28 +237,29 @@ export default function EditStage() {
   const handleSubmit = (e: React.FormEvent) => {
     if (editingStage) {
       e.preventDefault();
+      const { index, block } = editingStage;
+      const saved = { ...block, id: block.id ?? crypto.randomUUID() };
       setProgram((prev) =>
-        editingStage.id
-          ? prev.map((stage) => (stage.id === editingStage.id ? editingStage : stage))
-          : [...prev, { ...editingStage, id: crypto.randomUUID() }]
+        index === null ? [...prev, saved] : prev.map((stage, i) => (i === index ? saved : stage))
       );
       setEditingStage(undefined);
     }
   };
 
   if (!editingStage) return null;
+  const isExisting = editingStage.index !== null;
 
   return (
-    <Page eyebrow="Program builder" title={editingStage.id ? 'Edit block' : 'New block'}>
+    <Page eyebrow="Program builder" title={isExisting ? 'Edit block' : 'New block'}>
       <Box component="form" onSubmit={handleSubmit}>
         <MultiplyStageEdit />
 
         <ActionBar>
-          {editingStage.id && (
+          {isExisting && (
             <IconButton
               aria-label="Delete block"
               onClick={() => {
-                setProgram((prev) => prev.filter((stage) => stage.id !== editingStage.id));
+                setProgram((prev) => prev.filter((_stage, i) => i !== editingStage.index));
                 setEditingStage(undefined);
               }}
               sx={{ ...glass, color: tokens.heart, width: 56, height: 56, flexShrink: 0 }}
@@ -268,7 +271,7 @@ export default function EditStage() {
             Cancel
           </Button>
           <Button type="submit" size="large" variant="contained" sx={{ flex: 1 }}>
-            {editingStage.id ? 'Update' : 'Add to program'}
+            {isExisting ? 'Update' : 'Add to program'}
           </Button>
         </ActionBar>
       </Box>

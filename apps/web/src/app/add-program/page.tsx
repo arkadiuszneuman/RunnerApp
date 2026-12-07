@@ -133,15 +133,18 @@ export default function AddProgram() {
           startIcon={<AddRoundedIcon />}
           onClick={() =>
             setEditingStage({
-              times: 1,
-              stages: [
-                {
-                  duration: Timespan.fromMinutes(10),
-                  bmp: 142,
-                  speedType: 'bmp',
-                  type: 'simple',
-                },
-              ],
+              index: null,
+              block: {
+                times: 1,
+                stages: [
+                  {
+                    duration: Timespan.fromMinutes(10),
+                    bmp: 142,
+                    speedType: 'bmp',
+                    type: 'simple',
+                  },
+                ],
+              },
             })
           }
         >

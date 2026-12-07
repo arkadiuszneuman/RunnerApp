@@ -105,7 +105,7 @@ export default function Program() {
         <Paper
           key={programIndex}
           variant="outlined"
-          onClick={() => 'times' in section && setEditingStage(section)}
+          onClick={() => setEditingStage({ index: programIndex, block: section })}
           sx={{ p: 1.5, ...pressable, ...enter(programIndex + 1) }}
         >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, px: 0.5 }}>

@@ -158,7 +158,7 @@ export default function Run() {
             sx={{ borderRadius: '16px', mb: 1.5, flexShrink: 0 }}
           >
             The treadmill is off, so the run is paused where you left off. Switch it on and press
-            Resume — or START on the treadmill.
+            Resume.
           </Alert>
         )}
 

@@ -79,9 +79,9 @@ export interface RunSessionOptions {
  * Framework-agnostic orchestration extracted from the web app's
  * useRunningLoop.ts: the PID control loop, manual-speed-override detection,
  * cooldown/stage transitions, telemetry buffering, and pause/resume time-shift
- * arithmetic. STOP/START on the treadmill's own console pause/resume the run, and
- * so does losing the treadmill's connection (paused until it's back); only
- * `stop()` (the app) ends it. Reads and writes the same Jotai atoms the UI
+ * arithmetic. STOP/START on the treadmill's own console pause/resume the run. Losing the
+ * treadmill's connection pauses it too, and then only `resume()` (the app, once it reconnected)
+ * resumes it; only `stop()` (the app) ends it. Reads and writes the same Jotai atoms the UI
  * observes via useAtomValue — there is no separate state shape to keep in sync.
  *
  * Deliberately excluded (platform-specific, stays in each app's thin wrapper
@@ -114,6 +114,12 @@ export class RunSession {
   private readonly manualSpeed = new ManualSpeedDetector();
   /** The treadmill last reported Stopped (and hasn't started since). */
   private treadmillStopped = false;
+  /**
+   * The treadmill's connection dropped during the run: nothing it reports resumes the run until
+   * the app's `resume()`. A treadmill coming back from sleep or power saving reports whatever
+   * its console shows while waking up, and that must not start the clock with the belt standing.
+   */
+  private connectionLost = false;
   /** Recent belt readings while the run wasn't paused, oldest first. */
   private beltHistory: { speed: number; at: number }[] = [];
   /** The belt speed a pause interrupted, to pick up at on resume. */
@@ -191,6 +197,7 @@ export class RunSession {
       this.forgetSentSpeed();
       this.beltHistory = [];
       this.resumeSpeed = undefined;
+      this.connectionLost = false;
 
       this._telemetry = [];
       this.lastTelemetryPoint = null;
@@ -252,6 +259,7 @@ export class RunSession {
     this.flushTelemetry({ finishedAt, durationMs });
     this.runId = null;
     this.clearFlushInterval();
+    this.connectionLost = false;
 
     // A run paused by the treadmill disconnecting can still be ended — there's just no belt to stop.
     if (this.treadmill.isConnected()) await this.treadmill.stop();
@@ -267,6 +275,7 @@ export class RunSession {
   /** Needs the treadmill connected (see useRunningLoop's resume, which reconnects first). */
   async resume(): Promise<void> {
     if (!this.treadmill.isConnected()) return;
+    this.connectionLost = false;
     await this.treadmill.start();
     this.resumeClock();
   }
@@ -473,23 +482,28 @@ export class RunSession {
 
   private readonly onTreadmillEvent = (event: TreadmillEvent): void => {
     // STOP on the treadmill's console only pauses the run — ending it is up to the app. Losing the
-    // treadmill (switched off during a pause, out of range, ...) is the same: the belt is stopped
-    // either way, and the run carries on from where it was once it's back (Resume in the app, or
-    // START on the console after the app reconnects). While the app itself is stopping, the
-    // btStopped it causes is just the belt confirming it.
+    // treadmill (switched off during a pause, gone to sleep, out of range, ...) is the same: the
+    // belt is stopped either way, and the run carries on from where it was once the app's Resume
+    // reconnects. While the app itself is stopping, the btStopped it causes is just the belt
+    // confirming it.
     if (event.type === 'btStopped' || event.type === 'btDisconnected') {
       this.treadmillStopped = true;
+      if (event.type === 'btDisconnected' && this.store.get(runningStateAtom).running) {
+        this.connectionLost = true;
+      }
       if (!this.stopPromise) this.pauseClock();
       return;
     }
 
-    // The belt coming back after a stop (START on the console, or the app's resume) resumes a
+    // The belt moving again after a stop (START on the console, or the app's resume) resumes a
     // paused run. Only that transition counts: right after Pause in the app the belt still
-    // reports Running while it slows down, and that must not undo the pause.
-    if ((event.type === 'btStarting' || event.type === 'btRunning') && this.treadmillStopped) {
+    // reports Running while it slows down, and that must not undo the pause. And only a belt
+    // that really moves: not the start countdown or whatever a treadmill waking from power
+    // saving reports. After a lost connection, only the app's resume() does it.
+    if (event.type === 'btRunning' && event.state.currentSpeed > 0 && this.treadmillStopped) {
       this.treadmillStopped = false;
       const state = this.store.get(runningStateAtom);
-      if (state.running && state.paused) this.resumeClock();
+      if (state.running && state.paused && !this.connectionLost) this.resumeClock();
     }
 
     if (event.type === 'btRunning') {
