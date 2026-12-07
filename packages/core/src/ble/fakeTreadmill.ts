@@ -5,6 +5,8 @@ import type { BleTransport } from './transport';
 export class RecordingTransport implements BleTransport {
   readonly written: Uint8Array[] = [];
   private connected = false;
+  /** A status reply standing in for the real one (reportStatus). */
+  private statusOverride: Uint8Array | undefined;
   private notifyListeners: ((data: Uint8Array) => void)[] = [];
   private disconnectListeners: (() => void)[] = [];
 
@@ -77,6 +79,8 @@ export class FakeTreadmill implements BleTransport {
   private commandedIncline = 0;
   private actualSpeed = 0;
   private actualIncline = 0;
+  /** A status reply standing in for the real one (reportStatus). */
+  private statusOverride: Uint8Array | undefined;
   private notifyListeners: ((data: Uint8Array) => void)[] = [];
   private disconnectListeners: (() => void)[] = [];
 
@@ -140,6 +144,14 @@ export class FakeTreadmill implements BleTransport {
     this.actualSpeed = 1;
   }
 
+  /**
+   * Answer STATUS with `frame` instead of the belt's real state, until called with `undefined` —
+   * e.g. what a console waking from power saving shows while the belt stands.
+   */
+  reportStatus(frame: Uint8Array | undefined): void {
+    this.statusOverride = frame;
+  }
+
   /** Simulate the physical link dropping (power loss, out of range, ...). */
   dropLink(): void {
     this.connected = false;
@@ -179,7 +191,7 @@ export class FakeTreadmill implements BleTransport {
 
   private handleIncoming(data: Uint8Array): void {
     if (data[1] === 81) {
-      this.reply(this.statusFrame());
+      this.reply(this.statusOverride ?? this.statusFrame());
     } else if (data[1] === 83 && data[2] === 1) {
       this.running = true;
       this.stopping = false;

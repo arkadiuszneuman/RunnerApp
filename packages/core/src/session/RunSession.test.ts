@@ -3,6 +3,7 @@ import { createStore } from 'jotai/vanilla';
 import { RunSession, type RunApi } from './RunSession';
 import { TreadmillProtocol } from '../ble/treadmillProtocol';
 import { FakeTreadmill, type FakeTreadmillOptions } from '../ble/fakeTreadmill';
+import { encodeFrame } from '../ble/frame';
 import { Timespan } from '../services/Timespan';
 import type { MultiplyStage, Stage } from '../services/stagesCalculator';
 import {
@@ -497,6 +498,17 @@ describe('RunSession', () => {
     expect(h.store.get(runningStateAtom).running).toBe(false);
   });
 
+  /** What a console waking from power saving may answer STATUS with: neither stopped nor running. */
+  const WAKING_STATUS = encodeFrame([2, 81, 2, 3]);
+  /** A running-shaped status frame whose belt stands (0 km/h). */
+  const STANDING_RUNNING_STATUS = (() => {
+    const frame = new Uint8Array(17);
+    frame[0] = 2;
+    frame[1] = 81;
+    frame[16] = 3;
+    return frame;
+  })();
+
   describe('the treadmill console', () => {
     function runState(h: Harness) {
       const state = h.store.get(runningStateAtom);
@@ -552,6 +564,30 @@ describe('RunSession', () => {
       // The console started the belt slowly; the app takes it back to the program's pace (6:00/km).
       expect(h.store.get(actualTreadmillSpeedAtom)).toBe(10);
       expect(resumed.treadmillOptions.isManualSpeedActive).toBe(false);
+    });
+
+    it('a waking console or a standing belt after a STOP does not resume the run', async () => {
+      const h = makeHarness();
+      h.store.set(programAtom, tempoProgram());
+      await connectAndStart(h);
+      advance(h, 5000);
+      h.transport.pressStop();
+      advance(h, 1000);
+      const timeAtPause = runState(h).runningTime.totalSeconds;
+
+      advance(h, 60_000);
+      h.transport.reportStatus(WAKING_STATUS);
+      advance(h, 3000);
+      h.transport.reportStatus(STANDING_RUNNING_STATUS);
+      advance(h, 3000);
+      expect(runState(h).paused).toBe(true);
+      expect(runState(h).runningTime.totalSeconds).toBe(timeAtPause);
+
+      // A real START still does.
+      h.transport.reportStatus(undefined);
+      h.transport.pressStart();
+      advance(h, 3000);
+      expect(runState(h).paused).toBe(false);
     });
 
     it('a Pause in the app is not undone by the belt still reporting Running while it slows down', async () => {
@@ -726,16 +762,26 @@ describe('RunSession', () => {
         expect(h.createRunCalls).toHaveLength(1);
       });
 
-      it('START on the console resumes it too', async () => {
+      it('stays paused whatever the treadmill reports once it is back, until Resume in the app', async () => {
         const h = makeHarness();
         const timeAtPause = await switchOffDuringPause(h);
 
+        // Waking from power saving: a "Starting"-length status, then a running frame at 0 km/h.
+        h.transport.reportStatus(WAKING_STATUS);
         await switchOn(h);
+        h.transport.reportStatus(STANDING_RUNNING_STATUS);
+        advance(h, 3000);
+        // Even START on the console: after a lost connection only the app resumes.
+        h.transport.reportStatus(undefined);
         h.transport.pressStart();
         advance(h, 3000);
+        expect(runState(h).paused).toBe(true);
+        expect(runState(h).runningTime.totalSeconds).toBe(timeAtPause);
 
+        await h.session.resume();
+        advance(h, 3000);
         expect(runState(h).paused).toBe(false);
-        expect(runState(h).runningTime.totalSeconds).toBeLessThanOrEqual(timeAtPause + 4);
+        expect(runState(h).runningTime.totalSeconds).toBeGreaterThanOrEqual(timeAtPause + 2);
       });
 
       it('Stop in the app still ends it, without the treadmill', async () => {
