@@ -1,15 +1,18 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { chartColors } from '@/app/charts/chartSetup';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { movingTimes, type ActivityStreams } from '@runner/core';
+import { alpha } from '@mui/material/styles';
+import { type ActivityStreams, movingTimes } from '@runner/core';
 import type * as Leaflet from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { chartColors } from '@/app/charts/chartSetup';
 import SegmentedControl, { type SegmentedControlOption } from '../../base/SegmentedControl';
+import { tokens } from '../../theme';
 import { formatDuration } from '../format';
 import {
+  type RouteMetric,
   formatMetric,
   metricRamp,
   metricValues,
@@ -18,7 +21,6 @@ import {
   routeRuns,
   routeScale,
   stepColor,
-  type RouteMetric,
 } from './routeSegments';
 
 type L = typeof Leaflet;
@@ -149,14 +151,14 @@ export default function RouteMap({ streams }: Readonly<{ streams: ActivityStream
       const dot = (at: Leaflet.LatLngExpression, fill: string) =>
         L.circleMarker(at, {
           radius: 6,
-          color: '#05070b',
+          color: tokens.bg,
           weight: 2,
           fillColor: fill,
           fillOpacity: 1,
           interactive: false,
         }).addTo(layer);
       dot(points[0], '#ffffff');
-      dot(points[points.length - 1], '#05070b').setStyle({ color: '#ffffff' });
+      dot(points[points.length - 1], tokens.bg).setStyle({ color: '#ffffff' });
     }
     layer.addTo(map);
 
@@ -219,7 +221,8 @@ export default function RouteMap({ streams }: Readonly<{ streams: ActivityStream
         sx={{
           flex: 1,
           minHeight: 0,
-          borderRadius: 2,
+          // Inner corners: the card's 20px minus its 16px padding would be too tight; 14 like inputs.
+          borderRadius: '14px',
           overflow: 'hidden',
           bgcolor: '#e8e8e8',
           '& .leaflet-control-attribution': {
@@ -229,10 +232,10 @@ export default function RouteMap({ streams }: Readonly<{ streams: ActivityStream
             '& a': { color: '#4a5260' },
           },
           '& .route-tooltip': {
-            bgcolor: 'rgba(14, 19, 29, 0.92)',
+            bgcolor: alpha(tokens.paper, 0.92),
             color: 'text.primary',
             border: '1px solid rgba(255, 255, 255, 0.12)',
-            borderRadius: 1,
+            borderRadius: '10px',
             boxShadow: 'none',
             fontVariantNumeric: 'tabular-nums',
             '&::before': { display: 'none' },

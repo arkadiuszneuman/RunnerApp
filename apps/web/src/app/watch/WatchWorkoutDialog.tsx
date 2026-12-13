@@ -14,7 +14,7 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import LinearProgress from '@mui/material/LinearProgress';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { calculateStages, parseWatchWorkout, type WatchWorkout } from '@runner/core';
+import { type WatchWorkout, calculateStages, parseWatchWorkout } from '@runner/core';
 import { useRouter } from 'next/navigation';
 import { isBluetoothBlocked } from '../base/BluetoothNotice';
 import StageStrip from '../base/StageStrip';
@@ -287,14 +287,12 @@ export default function WatchWorkoutDialog({
       </DialogContent>
       <DialogActions
         sx={{
-          px: 3,
-          pb: 2.5,
           flexWrap: 'wrap',
           gap: 1,
           '& > :not(style) ~ :not(style)': { ml: 0 },
         }}
       >
-        <Button color="secondary" onClick={onClose} sx={{ mr: 'auto' }}>
+        <Button variant="glass" onClick={onClose} sx={{ mr: 'auto' }}>
           Cancel
         </Button>
         <Button variant="contained" onClick={handleUse} disabled={!parsed.workout || busy}>

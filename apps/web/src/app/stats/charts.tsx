@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo } from 'react';
-import type { ChartData, ChartDataset, ChartOptions, TooltipItem } from 'chart.js';
 import { Bar, Chart } from '@/app/charts/PersistentChart';
 import {
   axisTitleColor,
@@ -9,6 +8,8 @@ import {
   verticalGradient,
   withAlpha,
 } from '@/app/charts/chartSetup';
+import { tokens } from '@/app/theme';
+import type { ChartData, ChartDataset, ChartOptions, TooltipItem } from 'chart.js';
 
 /**
  * Generic chart.js wrappers for the statistics page. Two shapes cover every panel: a bar chart
@@ -53,7 +54,7 @@ export function BarChart({
         borderSkipped: stacked ? false : 'start',
         // A 2px surface gap between stacked segments.
         borderWidth: stacked ? { top: 2 } : 0,
-        borderColor: '#0e131d',
+        borderColor: tokens.paper,
         maxBarThickness: 26,
       })),
     }),
@@ -136,7 +137,7 @@ export function TimeChart({
               label: s.label,
               data: s.points,
               backgroundColor: withAlpha(s.color, 0.8),
-              borderColor: '#0e131d',
+              borderColor: tokens.paper,
               borderWidth: 1,
               pointRadius: 3.5,
               pointHoverRadius: 6,

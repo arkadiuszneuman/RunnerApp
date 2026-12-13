@@ -48,7 +48,7 @@ export default function AppUpdateBanner({ sx }: Readonly<{ sx?: SxProps<Theme> }
           <CloseRoundedIcon fontSize="small" />
         </IconButton>
       }
-      sx={{ borderRadius: '16px', ...sx }}
+      sx={sx}
     >
       A new version of the app is out ({update.versionName}). Download it, then open the file to
       install it over this one.

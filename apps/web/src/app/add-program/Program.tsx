@@ -10,16 +10,9 @@ import { Stage } from '@runner/core';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { programAtom, programCooldownAtom, stagesAtom } from '../atoms';
 import StageStrip from '../base/StageStrip';
+import { statLabelSx as labelSx } from '../base/StatTile';
 import { displayFont, enter, pressable, stageTypeColor, stageTypeName, tokens } from '../theme';
 import { editingSectionAtom } from './atoms';
-
-const labelSx = {
-  fontSize: '0.68rem',
-  fontWeight: 600,
-  letterSpacing: '0.16em',
-  textTransform: 'uppercase',
-  color: tokens.textMuted,
-} as const;
 
 function StageRow({ stage }: Readonly<{ stage: Stage }>) {
   const color = stageTypeColor[stage.type];
@@ -42,7 +35,13 @@ function StageRow({ stage }: Readonly<{ stage: Stage }>) {
       </Typography>
       <Typography
         className="tabular"
-        sx={{ fontFamily: displayFont, fontWeight: 700, fontSize: '1.1rem', minWidth: 76, textAlign: 'right' }}
+        sx={{
+          fontFamily: displayFont,
+          fontWeight: 700,
+          fontSize: '1.1rem',
+          minWidth: 76,
+          textAlign: 'right',
+        }}
       >
         {stage.speedType === 'bmp' ? `${stage.bmp} bpm` : `${stage.tempo.toString('mm:ss')} /km`}
       </Typography>
@@ -63,13 +62,19 @@ export default function Program() {
         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1.5 }}>
           <Box>
             <Typography sx={labelSx}>Total</Typography>
-            <Typography className="tabular" sx={{ fontFamily: displayFont, fontWeight: 700, fontSize: '2rem', lineHeight: 1.1 }}>
+            <Typography
+              className="tabular"
+              sx={{ fontFamily: displayFont, fontWeight: 700, fontSize: '2rem', lineHeight: 1.1 }}
+            >
               {total ? total.toString(total.totalSeconds >= 3600 ? 'hh:mm:ss' : 'mm:ss') : '00:00'}
             </Typography>
           </Box>
           <Box sx={{ textAlign: 'right' }}>
             <Typography sx={labelSx}>Stages</Typography>
-            <Typography className="tabular" sx={{ fontFamily: displayFont, fontWeight: 700, fontSize: '2rem', lineHeight: 1.1 }}>
+            <Typography
+              className="tabular"
+              sx={{ fontFamily: displayFont, fontWeight: 700, fontSize: '2rem', lineHeight: 1.1 }}
+            >
               {stages.length}
             </Typography>
           </Box>
@@ -86,7 +91,10 @@ export default function Program() {
           labelPlacement="start"
           sx={{ m: 0, width: '100%', justifyContent: 'space-between' }}
           control={
-            <Switch checked={programCooldown} onChange={(e) => setProgramCooldown(e.target.checked)} />
+            <Switch
+              checked={programCooldown}
+              onChange={(e) => setProgramCooldown(e.target.checked)}
+            />
           }
           label={
             <Box>

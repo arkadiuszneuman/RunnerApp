@@ -12,18 +12,20 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
+import { alpha } from '@mui/material/styles';
 import { useAtomValue } from 'jotai';
 import { signOut, useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { forgetCachedUserData, installPromptAtom, promptInstall } from '../offline/serviceWorker';
-import SyncIndicator from '../offline/SyncIndicator';
 import { useSlowGpuDetection } from '../effects/visualEffects';
+import SyncIndicator from '../offline/SyncIndicator';
+import { forgetCachedUserData, installPromptAtom, promptInstall } from '../offline/serviceWorker';
 import { displayFont, glass, liteEffects, tokens } from '../theme';
 import GooIndicator, { type GooIndicatorHandle } from './GooIndicator';
+import NativeDevicePickerDialog from './NativeDevicePickerDialog';
 import type { Span } from './gooeyMorph';
 import { NAV_ITEMS } from './navItems';
-import NativeDevicePickerDialog from './NativeDevicePickerDialog';
+import { PAGE_WIDTH, pageWidthAtom } from './pageWidth';
 
 /** Routes with their own full-screen action bar — the floating nav would compete with it. */
 const IMMERSIVE_ROUTES = ['/running', '/add-program'];
@@ -38,7 +40,7 @@ export function BrandMark({ size = 34 }: Readonly<{ size?: number }>) {
         borderRadius: `${size * 0.32}px`,
         display: 'grid',
         placeItems: 'center',
-        color: '#0b1200',
+        color: 'primary.contrastText',
         background: `linear-gradient(135deg, ${tokens.volt} 0%, ${tokens.cyan} 100%)`,
         boxShadow: `0 8px 24px -8px ${tokens.volt}`,
         flexShrink: 0,
@@ -55,6 +57,8 @@ function TopBar() {
   // Only set while Chromium offers installation (not once installed, not on iOS).
   const installPrompt = useAtomValue(installPromptAtom);
   const label = session?.user?.name ?? session?.user?.email ?? '';
+  // Line up with the page below: lists/forms are narrow, charts/details wide (see Page).
+  const pageWidth = useAtomValue(pageWidthAtom);
 
   const handleInstall = () => {
     setAnchor(null);
@@ -77,14 +81,15 @@ function TopBar() {
         zIndex: 10,
         px: 2,
         pt: 'env(safe-area-inset-top)',
-        background: 'linear-gradient(to bottom, rgba(5,7,12,0.9) 30%, rgba(5,7,12,0))',
+        background: `linear-gradient(to bottom, ${alpha(tokens.bg, 0.9)} 30%, ${alpha(tokens.bg, 0)})`,
       }}
     >
       <Box
         sx={{
           height: 60,
-          maxWidth: 900,
+          maxWidth: PAGE_WIDTH[pageWidth],
           mx: 'auto',
+          transition: 'max-width 360ms var(--ease-out)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -241,7 +246,7 @@ function BottomNav({ pathname }: Readonly<{ pathname: string }>) {
         transform: 'translateX(-50%)',
         borderRadius: 999,
         ...glass,
-        background: 'rgba(14, 19, 29, 0.72)',
+        background: alpha(tokens.paper, 0.72),
         [liteEffects]: { background: tokens.paper },
         boxShadow: '0 20px 50px -12px rgba(0,0,0,0.75)',
         p: 1,
@@ -253,8 +258,8 @@ function BottomNav({ pathname }: Readonly<{ pathname: string }>) {
         ref={gooRef}
         radius={999}
         smooth={16}
-        gradient={['rgba(198,255,61,0.2)', 'rgba(56,225,255,0.12)']}
-        outline="rgba(198,255,61,0.25)"
+        gradient={[alpha(tokens.volt, 0.2), alpha(tokens.cyan, 0.12)]}
+        outline={alpha(tokens.volt, 0.25)}
         // Until the goo is drawn (or where it can't be): server-rendered on the active tab.
         fallbackSx={{
           width: `${100 / NAV_ITEMS.length}%`,

@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
-import { displayFont, enter, MAX_STAGGER, tokens } from '../theme';
+import { MAX_STAGGER, displayFont, enter, tokens } from '../theme';
 
 /** Small uppercase caption used above stat values. */
 export const statLabelSx = {
@@ -27,7 +27,7 @@ export default function StatTile(
   return (
     <Paper
       variant="outlined"
-      sx={{ p: 1.5, height: '100%', ...enter(Math.min(props.index, MAX_STAGGER)) }}
+      sx={{ p: 1.5, height: '100%', minWidth: 0, ...enter(Math.min(props.index, MAX_STAGGER)) }}
     >
       <Box
         sx={{
@@ -44,7 +44,13 @@ export default function StatTile(
       </Box>
       <Typography
         className="tabular"
-        sx={{ fontFamily: displayFont, fontWeight: 700, fontSize: '1.6rem', lineHeight: 1.1 }}
+        sx={{
+          fontFamily: displayFont,
+          fontWeight: 700,
+          fontSize: '1.6rem',
+          lineHeight: 1.1,
+          overflowWrap: 'anywhere',
+        }}
       >
         {props.value}
       </Typography>

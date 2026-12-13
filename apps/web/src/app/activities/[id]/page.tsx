@@ -1,27 +1,30 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
+import { chartColors } from '@/app/charts/chartSetup';
+import type { ActivityDetail } from '@/lib/activities/types';
 import BoltRoundedIcon from '@mui/icons-material/BoltRounded';
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import DirectionsRunRoundedIcon from '@mui/icons-material/DirectionsRunRounded';
 import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded';
 import LinkRoundedIcon from '@mui/icons-material/LinkRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
+import SearchOffRoundedIcon from '@mui/icons-material/SearchOffRounded';
 import TerrainRoundedIcon from '@mui/icons-material/TerrainRounded';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
-import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import IconButton from '@mui/material/IconButton';
 import Paper from '@mui/material/Paper';
+import Skeleton from '@mui/material/Skeleton';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
@@ -31,22 +34,24 @@ import axios from 'axios';
 import { useAtomValue } from 'jotai';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { chartColors } from '@/app/charts/chartSetup';
-import type { ActivityDetail } from '@/lib/activities/types';
+import CardTitle from '../../base/CardTitle';
 import ChartCard from '../../base/ChartCard';
+import DetailSkeleton from '../../base/DetailSkeleton';
+import EmptyState from '../../base/EmptyState';
 import Page from '../../base/Page';
 import StatTile, { statLabelSx } from '../../base/StatTile';
 import { writes } from '../../offline/requests';
 import { enqueueWrite } from '../../offline/sync';
-import { displayFont, enter, glass, tokens } from '../../theme';
+import { displayFont, enter, tokens } from '../../theme';
 import {
   activitiesAtom,
   activityDetailsAtom,
   cacheActivityDetail,
   removeActivityFromCache,
-  runsAtom,
   runStartMs,
+  runsAtom,
 } from '../../userData';
+import LinkDialog from '../LinkDialog';
 import {
   effortLabel,
   formatDuration,
@@ -56,11 +61,10 @@ import {
   intervalsUrl,
   sportLabel,
 } from '../format';
-import LinkDialog from '../LinkDialog';
 import { runCandidates, setLink } from '../linking';
 import RouteMap from './RouteMap';
-import { routePoints } from './routeSegments';
 import StreamChart from './StreamChart';
+import { routePoints } from './routeSegments';
 import { streamSeries } from './streamSeries';
 
 const paceLabel = (secondsPerKm: number) => {
@@ -78,6 +82,7 @@ export default function ActivityDetailPage() {
   const [isFetching, setIsFetching] = useState(!cached);
   const [notFound, setNotFound] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
 
   const activity: ActivityDetail | null = cached
@@ -120,32 +125,24 @@ export default function ActivityDetailPage() {
     [activity?.streams]
   );
 
-  const backButton = (
-    <IconButton
-      component={Link}
-      href="/runs"
-      aria-label="Back to history"
-      sx={{ ...glass, width: 40, height: 40 }}
-    >
-      <ArrowBackRoundedIcon fontSize="small" />
-    </IconButton>
-  );
+  const backProps = { back: '/runs', backLabel: 'Back to history', width: 'wide' } as const;
 
   if (!activity && isFetching) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
-        <CircularProgress />
-      </Box>
+      <Page {...backProps} eyebrow=" " title={<Skeleton width="60%" />}>
+        <DetailSkeleton />
+      </Page>
     );
   }
 
   if (notFound || !activity) {
     return (
-      <Page maxWidth={900}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 1 }}>
-          {backButton}
-          <Typography color="text.secondary">Activity not found.</Typography>
-        </Box>
+      <Page {...backProps} eyebrow="History" title="Activity not found">
+        <EmptyState
+          icon={<SearchOffRoundedIcon />}
+          title="This activity doesn't exist"
+          text="It may have been removed, or the link is wrong."
+        />
       </Page>
     );
   }
@@ -160,32 +157,28 @@ export default function ActivityDetailPage() {
     series?.alt && activity.sport !== 'treadmill' && activity.sport !== 'indoor';
 
   const handleDelete = async () => {
+    setDeleting(true);
     await enqueueWrite(writes.deleteActivity(activity.id));
     removeActivityFromCache(activity.id);
     router.push('/runs');
   };
 
   return (
-    <Page maxWidth={900}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 1, mb: 2.5 }}>
-        {backButton}
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="overline" component="p" sx={{ color: 'primary.main' }}>
-            {start.toLocaleDateString(undefined, { weekday: 'long' })}
-          </Typography>
-          <Typography variant="h5" component="h1" sx={{ fontSize: '1.7rem' }}>
-            {start.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
-          </Typography>
-        </Box>
+    <Page
+      {...backProps}
+      eyebrow={start.toLocaleDateString(undefined, { weekday: 'long' })}
+      title={start.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+      action={
         <IconButton
           onClick={() => setDeleteOpen(true)}
           title="Remove activity"
+          aria-label="Remove activity"
           sx={{ color: 'text.secondary' }}
         >
           <DeleteOutlineRoundedIcon />
         </IconButton>
-      </Box>
-
+      }
+    >
       {/* Hero summary */}
       <Paper
         variant="outlined"
@@ -240,7 +233,12 @@ export default function ActivityDetailPage() {
               <Typography sx={statLabelSx}>Moving time</Typography>
               <Typography
                 className="tabular"
-                sx={{ fontFamily: displayFont, fontWeight: 700, fontSize: '1.4rem' }}
+                sx={{
+                  fontFamily: displayFont,
+                  fontWeight: 700,
+                  fontSize: '1.4rem',
+                  whiteSpace: 'nowrap',
+                }}
               >
                 {formatDuration(m.movingS)}
               </Typography>
@@ -249,7 +247,12 @@ export default function ActivityDetailPage() {
               <Typography sx={statLabelSx}>Avg pace</Typography>
               <Typography
                 className="tabular"
-                sx={{ fontFamily: displayFont, fontWeight: 700, fontSize: '1.4rem' }}
+                sx={{
+                  fontFamily: displayFont,
+                  fontWeight: 700,
+                  fontSize: '1.4rem',
+                  whiteSpace: 'nowrap',
+                }}
               >
                 {formatPace(m.movingS, m.distanceM)} /km
               </Typography>
@@ -312,47 +315,37 @@ export default function ActivityDetailPage() {
         />
       </Box>
 
-      {/* Link to the app run */}
-      <Paper
-        variant="outlined"
-        sx={{
-          p: 2,
-          mb: 1.5,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1.5,
-          flexWrap: 'wrap',
-          ...enter(5),
-        }}
-      >
-        <LinkRoundedIcon sx={{ color: linkedRun ? tokens.volt : tokens.textFaint }} />
-        <Box sx={{ flex: 1, minWidth: 180 }}>
-          {linkedRun ? (
-            <>
-              <Typography sx={{ fontWeight: 600 }}>
-                Linked to {linkedRun.programName ?? 'your app run'}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {new Date(runStartMs(linkedRun)).toLocaleString(undefined, {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                })}{' '}
-                · belt {linkedRun.summary.distanceKm.toFixed(2)} km vs watch {formatKm(m.distanceM)}{' '}
-                km
-              </Typography>
-            </>
-          ) : (
-            <Typography color="text.secondary">Not linked to a RunnerApp run.</Typography>
-          )}
+      {/* Link to the app run — laid out like the run page's WatchCard, its counterpart. */}
+      <Paper variant="outlined" sx={{ p: 2, mb: 1.5, ...enter(5) }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
+          <LinkRoundedIcon sx={{ color: linkedRun ? tokens.volt : tokens.textFaint }} />
+          <Box sx={{ flex: 1, minWidth: 160 }}>
+            <Typography sx={{ fontWeight: 600 }}>
+              {linkedRun
+                ? `Linked to ${linkedRun.programName ?? 'your app run'}`
+                : 'No app run linked'}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {linkedRun
+                ? `${new Date(runStartMs(linkedRun)).toLocaleString(undefined, {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })} · belt ${linkedRun.summary.distanceKm.toFixed(2)} km vs watch ${formatKm(m.distanceM)} km`
+                : 'Link the RunnerApp run recorded around the same time.'}
+            </Typography>
+          </Box>
+          {/* Kept together: on a narrow screen the pair wraps below the text as one row. */}
+          <Box sx={{ display: 'flex', gap: 1, flexShrink: 0, ml: 'auto' }}>
+            {linkedRun && (
+              <Button variant="glass" component={Link} href={`/runs/${linkedRun.id}`}>
+                Open
+              </Button>
+            )}
+            <Button variant="glass" onClick={() => setLinkOpen(true)}>
+              {linkedRun ? 'Change' : 'Link'}
+            </Button>
+          </Box>
         </Box>
-        {linkedRun && (
-          <Button variant="glass" component={Link} href={`/runs/${linkedRun.id}`}>
-            Open run
-          </Button>
-        )}
-        <Button variant="glass" onClick={() => setLinkOpen(true)}>
-          {linkedRun ? 'Change' : 'Link run'}
-        </Button>
       </Paper>
 
       {series && (
@@ -370,12 +363,12 @@ export default function ActivityDetailPage() {
             </ChartCard>
           )}
           {series.hr && (
-            <ChartCard title="Heart rate" wide index={6} deferIndex={0}>
+            <ChartCard title="Heart rate" wide index={7} deferIndex={0}>
               <StreamChart points={series.hr} color={chartColors.hr} yTitle="bpm" />
             </ChartCard>
           )}
           {series.pace && (
-            <ChartCard title="Pace" index={7} deferIndex={1}>
+            <ChartCard title="Pace" index={8} deferIndex={1}>
               <StreamChart
                 points={series.pace}
                 color={chartColors.pace}
@@ -386,12 +379,12 @@ export default function ActivityDetailPage() {
             </ChartCard>
           )}
           {series.cad && (
-            <ChartCard title="Cadence" index={8} deferIndex={2}>
+            <ChartCard title="Cadence" index={9} deferIndex={2}>
               <StreamChart points={series.cad} color={chartColors.cadence} yTitle="steps/min" />
             </ChartCard>
           )}
           {showElevation && series.alt && (
-            <ChartCard title="Elevation" wide index={9} deferIndex={3}>
+            <ChartCard title="Elevation" wide index={10} deferIndex={3}>
               <StreamChart points={series.alt} color={chartColors.elevation} yTitle="m" fill />
             </ChartCard>
           )}
@@ -402,62 +395,60 @@ export default function ActivityDetailPage() {
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+          // Each table card as tall as its rows, not stretched to the longer one beside it.
+          alignItems: 'start',
           gap: 1.5,
           mb: 1.5,
         }}
       >
         {efforts.length > 0 && (
-          <Paper variant="outlined" sx={{ overflow: 'hidden', ...enter(10) }}>
-            <Typography
-              sx={{ fontFamily: displayFont, fontWeight: 600, fontSize: '1.15rem', p: 2, pb: 1 }}
-            >
-              Best efforts
-            </Typography>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>Distance</TableCell>
-                  <TableCell align="right">Time</TableCell>
-                  <TableCell align="right">Pace</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody sx={{ '& td': { fontVariantNumeric: 'tabular-nums' } }}>
-                {efforts.map((key) => (
-                  <TableRow key={key}>
-                    <TableCell>{effortLabel[key]}</TableCell>
-                    <TableCell align="right">{formatDuration(m.bestEfforts[key]!)}</TableCell>
-                    <TableCell align="right">
-                      {formatPace(m.bestEfforts[key]!, EFFORT_DISTANCES[key])} /km
-                    </TableCell>
+          <Paper variant="outlined" sx={{ overflow: 'hidden', ...enter(11) }}>
+            <CardTitle sx={{ p: 2, pb: 1, mb: 0 }}>Best efforts</CardTitle>
+            <TableContainer sx={{ overflowX: 'auto' }}>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Distance</TableCell>
+                    <TableCell align="right">Time</TableCell>
+                    <TableCell align="right">Pace</TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHead>
+                <TableBody sx={{ '& td': { fontVariantNumeric: 'tabular-nums' } }}>
+                  {efforts.map((key) => (
+                    <TableRow key={key}>
+                      <TableCell>{effortLabel[key]}</TableCell>
+                      <TableCell align="right">{formatDuration(m.bestEfforts[key]!)}</TableCell>
+                      <TableCell align="right">
+                        {formatPace(m.bestEfforts[key]!, EFFORT_DISTANCES[key])} /km
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
           </Paper>
         )}
         {m.splitsKmS && m.splitsKmS.length > 0 && (
-          <Paper variant="outlined" sx={{ overflow: 'hidden', ...enter(11) }}>
-            <Typography
-              sx={{ fontFamily: displayFont, fontWeight: 600, fontSize: '1.15rem', p: 2, pb: 1 }}
-            >
-              Splits
-            </Typography>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>Km</TableCell>
-                  <TableCell align="right">Pace</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody sx={{ '& td': { fontVariantNumeric: 'tabular-nums' } }}>
-                {m.splitsKmS.map((seconds, i) => (
-                  <TableRow key={i}>
-                    <TableCell>{i + 1}</TableCell>
-                    <TableCell align="right">{formatPace(seconds, 1000)} /km</TableCell>
+          <Paper variant="outlined" sx={{ overflow: 'hidden', ...enter(12) }}>
+            <CardTitle sx={{ p: 2, pb: 1, mb: 0 }}>Splits</CardTitle>
+            <TableContainer sx={{ overflowX: 'auto' }}>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Km</TableCell>
+                    <TableCell align="right">Pace</TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHead>
+                <TableBody sx={{ '& td': { fontVariantNumeric: 'tabular-nums' } }}>
+                  {m.splitsKmS.map((seconds, i) => (
+                    <TableRow key={i}>
+                      <TableCell>{i + 1}</TableCell>
+                      <TableCell align="right">{formatPace(seconds, 1000)} /km</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
           </Paper>
         )}
       </Box>
@@ -514,11 +505,11 @@ export default function ActivityDetailPage() {
             sync. Uploading its file again brings it back.
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+        <DialogActions>
           <Button variant="glass" onClick={() => setDeleteOpen(false)}>
             Cancel
           </Button>
-          <Button variant="contained" color="error" onClick={handleDelete}>
+          <Button variant="contained" color="error" onClick={handleDelete} disabled={deleting}>
             Remove
           </Button>
         </DialogActions>

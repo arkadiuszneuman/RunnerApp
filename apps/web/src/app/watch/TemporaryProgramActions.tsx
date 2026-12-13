@@ -48,7 +48,7 @@ export default function TemporaryProgramActions() {
         >
           Save to programs
         </Button>
-        <Button size="small" color="secondary" disabled={running} onClick={discardTemporaryProgram}>
+        <Button size="small" variant="glass" disabled={running} onClick={discardTemporaryProgram}>
           Discard
         </Button>
       </Box>
@@ -66,7 +66,7 @@ export default function TemporaryProgramActions() {
             sx={{ mt: 1 }}
           />
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+        <DialogActions>
           <Button variant="glass" onClick={() => setSaveOpen(false)}>
             Cancel
           </Button>

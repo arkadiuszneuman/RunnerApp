@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, memo, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, ReactNode, memo, useEffect, useMemo, useRef, useState } from 'react';
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import DirectionsRunRoundedIcon from '@mui/icons-material/DirectionsRunRounded';
 import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded';
@@ -18,6 +18,7 @@ import IconButton from '@mui/material/IconButton';
 import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
+import { applyFilter } from '@runner/core';
 import { useAtomValue } from 'jotai';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -28,19 +29,18 @@ import ProgressRing from '../base/ProgressRing';
 import { SpeedControllerBadge } from '../base/SpeedControllerPicker';
 import { writes } from '../offline/requests';
 import { enqueueWrite } from '../offline/sync';
-import { displayFont, enter, MAX_STAGGER, pressable, tokens } from '../theme';
-import { applyFilter } from '@runner/core';
-import StatsFilterBar, { isDefaultFilter } from '../stats/StatsFilterBar';
+import StatsFilterBar, { NoFilterMatch, isDefaultFilter } from '../stats/StatsFilterBar';
 import {
-  firstDayOf,
   HISTORY_DEFAULT_FILTER,
+  firstDayOf,
   historyFilterAtom,
   historyQueryAtom,
   nowLocalMs,
   useStatsActivities,
   yearsOf,
 } from '../stats/statsState';
-import { historyAtom, removeRunFromCache, type HistoryItem } from '../userData';
+import { MAX_STAGGER, displayFont, enter, pressable, tokens } from '../theme';
+import { type HistoryItem, historyAtom, removeRunFromCache } from '../userData';
 
 function Stat({
   icon,
@@ -163,8 +163,18 @@ function RunRow({
     >
       <DateBadge date={date} />
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
-          <Typography sx={{ fontWeight: 600, minWidth: 0 }} noWrap>
+        {/* On a phone the badge wraps under the name rather than cutting it to a few letters. */}
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            columnGap: 1,
+            rowGap: 0.25,
+            minWidth: 0,
+          }}
+        >
+          <Typography sx={{ fontWeight: 600, minWidth: 0, maxWidth: '100%' }} noWrap>
             {run.programName ?? date.toLocaleDateString(undefined, { weekday: 'long' })}
           </Typography>
           {run.controller && <SpeedControllerBadge kind={run.controller} />}
@@ -354,13 +364,11 @@ const RunsContent = memo(function RunsContent() {
       )}
       {loading &&
         [0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} variant="rounded" height={84} sx={{ mb: 1.25, borderRadius: '20px' }} />
+          <Skeleton key={i} variant="rounded" height={92} sx={{ mb: 1.25, borderRadius: '20px' }} />
         ))}
 
       {!loading && items.length === 0 && filtered && (
-        <Typography color="text.secondary" sx={{ mt: 2 }}>
-          No runs match these filters.
-        </Typography>
+        <NoFilterMatch atom={historyFilterAtom} defaults={HISTORY_DEFAULT_FILTER} />
       )}
 
       {!loading && items.length === 0 && !filtered && (
@@ -400,7 +408,7 @@ const RunsContent = memo(function RunsContent() {
             This cannot be undone.
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+        <DialogActions>
           <Button variant="glass" onClick={() => setDeleteTarget(null)}>
             Cancel
           </Button>

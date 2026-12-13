@@ -20,30 +20,20 @@ import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import {
   EFFORT_DISTANCES,
-  personalRecords,
-  predictRaces,
-  totals,
-  weekStreaks,
   type HrAnchors,
   type PredictionMethod,
   type RaceKey,
   type StatsActivity,
+  personalRecords,
+  predictRaces,
+  totals,
+  weekStreaks,
 } from '@runner/core';
 import Link from 'next/link';
 import { effortLabel } from '../activities/format';
 import StatTile, { statLabelSx } from '../base/StatTile';
 import { displayFont, enter, tokens } from '../theme';
 import { clock, hoursMinutes, km, mmss } from './format';
-
-export function SectionTitle({ children }: Readonly<{ children: string }>) {
-  return (
-    <Typography
-      sx={{ fontFamily: displayFont, fontWeight: 700, fontSize: '1.35rem', mt: 3, mb: 1.25 }}
-    >
-      {children}
-    </Typography>
-  );
-}
 
 /** Headline numbers for the filtered runs; `previous` (the same-length period before) gives the distance trend. */
 export function KpiTiles({

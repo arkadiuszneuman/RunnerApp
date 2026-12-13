@@ -21,7 +21,9 @@ export default function AuthCard({
         justifyContent: 'center',
       }}
     >
-      <Box sx={{ textAlign: 'center', mb: 3, animation: 'fade-up 700ms var(--ease-out) backwards' }}>
+      <Box
+        sx={{ textAlign: 'center', mb: 3, animation: 'fade-up 700ms var(--ease-out) backwards' }}
+      >
         <Box sx={{ display: 'inline-block', animation: 'float 5s ease-in-out infinite' }}>
           <BrandMark size={64} />
         </Box>
@@ -38,7 +40,6 @@ export default function AuthCard({
         variant="outlined"
         sx={{
           p: { xs: 2.5, sm: 3.5 },
-          borderRadius: '28px',
           animation: 'scale-in 600ms var(--ease-out) 120ms backwards',
         }}
       >

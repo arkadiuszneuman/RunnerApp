@@ -93,11 +93,11 @@ export default function NativeDevicePickerDialog() {
       </DialogContent>
       <DialogActions>
         {request && !request.scanning && (
-          <Button onClick={rescanNativeDevicePicker} color="secondary">
+          <Button onClick={rescanNativeDevicePicker} variant="glass">
             Scan again
           </Button>
         )}
-        <Button onClick={cancelNativeDevicePicker} color="secondary">
+        <Button onClick={cancelNativeDevicePicker} variant="glass">
           Cancel
         </Button>
       </DialogActions>

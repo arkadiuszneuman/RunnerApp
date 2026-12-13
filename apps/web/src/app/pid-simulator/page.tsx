@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { Line } from '@/app/charts/PersistentChart';
 import Box from '@mui/material/Box';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
@@ -9,19 +10,20 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import {
   AdaptiveTraining,
+  type SimulationPoint,
+  type SimulationSummary,
+  type SpeedControllerKind,
+  Training,
   calculateStages,
   parseProgram,
   simulateRun,
   summarizeSimulation,
-  Training,
-  type SimulationPoint,
-  type SimulationSummary,
-  type SpeedControllerKind,
 } from '@runner/core';
 import type { ChartData, ChartOptions } from 'chart.js';
 import { useAtomValue } from 'jotai';
-import { Line } from '@/app/charts/PersistentChart';
 import { stagesAtom } from '../atoms';
+import CardTitle from '../base/CardTitle';
+import ChartCard from '../base/ChartCard';
 import Page from '../base/Page';
 import { SpeedControllerBadge, speedControllerColor } from '../base/SpeedControllerPicker';
 import { axisTitleColor, chartColors, tooltipTitleAsClock } from '../charts/chartSetup';
@@ -194,7 +196,7 @@ export default function PidSimulatorPage() {
   };
 
   return (
-    <Page eyebrow="Dev tool" title="Controller simulator" maxWidth={900}>
+    <Page eyebrow="Dev tool" title="Controller simulator" width="wide">
       <Typography color="text.secondary" sx={{ mb: 2 }}>
         Both speed controllers run{' '}
         {usingSample ? `the sample program ${SAMPLE_PROGRAM}` : 'your active program'} against a
@@ -202,7 +204,7 @@ export default function PidSimulatorPage() {
       </Typography>
 
       <Paper variant="outlined" sx={{ p: 2, mb: 1.5, ...enter(0) }}>
-        <Typography sx={{ fontWeight: 600, mb: 1.5 }}>Simulated runner</Typography>
+        <CardTitle sx={{ mb: 1.5 }}>Simulated runner</CardTitle>
         <Box
           sx={{
             display: 'grid',
@@ -274,23 +276,14 @@ export default function PidSimulatorPage() {
         <SummaryCard kind="adaptive" summary={results.adaptiveSummary} index={3} />
       </Box>
 
-      <Paper variant="outlined" sx={{ p: 2, mb: 1.5, ...enter(4) }}>
-        <Typography sx={{ fontFamily: displayFont, fontWeight: 600, fontSize: '1.15rem', mb: 1 }}>
-          Heart rate
-        </Typography>
-        <Box sx={{ height: 300 }}>
+      <Box sx={{ display: 'grid', gap: 1.5 }}>
+        <ChartCard title="Heart rate" height={300} index={4}>
           <Line data={hrData} options={lineOptions('BPM')} />
-        </Box>
-      </Paper>
-
-      <Paper variant="outlined" sx={{ p: 2, ...enter(5) }}>
-        <Typography sx={{ fontFamily: displayFont, fontWeight: 600, fontSize: '1.15rem', mb: 1 }}>
-          Commanded speed
-        </Typography>
-        <Box sx={{ height: 240 }}>
+        </ChartCard>
+        <ChartCard title="Commanded speed" height={240} index={5}>
           <Line data={speedData} options={lineOptions('km/h')} />
-        </Box>
-      </Paper>
+        </ChartCard>
+      </Box>
 
       <Typography variant="caption" sx={{ display: 'block', mt: 1.5, color: tokens.textFaint }}>
         Stats skip the first 90 s after every target change.

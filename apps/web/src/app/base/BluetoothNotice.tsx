@@ -29,12 +29,7 @@ export default function BluetoothNotice({
   const message = (isNativeApp() ? NATIVE_MESSAGES : MESSAGES)[availability];
   if (!message) return null;
   return (
-    <Alert
-      severity="warning"
-      variant="outlined"
-      icon={<BluetoothDisabledRoundedIcon />}
-      sx={{ borderRadius: '16px', ...sx }}
-    >
+    <Alert severity="warning" variant="outlined" icon={<BluetoothDisabledRoundedIcon />} sx={sx}>
       {message}
     </Alert>
   );
