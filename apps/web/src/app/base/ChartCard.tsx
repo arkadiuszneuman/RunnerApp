@@ -1,9 +1,9 @@
 import { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
-import Typography from '@mui/material/Typography';
 import { useDeferredMount } from '../charts/useDeferredMount';
-import { displayFont, enter, MAX_STAGGER } from '../theme';
+import { MAX_STAGGER, enter } from '../theme';
+import CardTitle from './CardTitle';
 
 /** A titled card holding one chart; `wide` spans the whole row of a two-column grid. */
 export default function ChartCard({
@@ -33,9 +33,7 @@ export default function ChartCard({
         ...enter(Math.min(index, MAX_STAGGER)),
       }}
     >
-      <Typography sx={{ fontFamily: displayFont, fontWeight: 600, fontSize: '1.15rem', mb: 1 }}>
-        {title}
-      </Typography>
+      <CardTitle>{title}</CardTitle>
       <Box sx={{ height }}>{ready ? children : null}</Box>
     </Paper>
   );

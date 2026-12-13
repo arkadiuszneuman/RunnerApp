@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { IntervalsStatus } from '@/lib/intervals/types';
 import SyncRoundedIcon from '@mui/icons-material/SyncRounded';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -12,7 +13,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import axios from 'axios';
 import { useAtomValue } from 'jotai';
-import type { IntervalsStatus } from '@/lib/intervals/types';
+import CardTitle from '../base/CardTitle';
 import {
   intervalsStatusAtom,
   intervalsSyncAtom,
@@ -20,7 +21,7 @@ import {
   runIntervalsSync,
 } from '../integrations/intervalsSync';
 import { store } from '../store';
-import { displayFont, enter, tokens } from '../theme';
+import { enter, tokens } from '../theme';
 
 const errorMessage = (error: unknown) =>
   axios.isAxiosError(error)
@@ -77,10 +78,8 @@ export default function IntervalsCard({ index }: Readonly<{ index: number }>) {
   const needsReconnect = connected?.status === 'needs_reconnect';
 
   return (
-    <Paper variant="outlined" sx={{ p: 2.5, mb: 1.5, ...enter(index) }}>
-      <Typography sx={{ fontFamily: displayFont, fontWeight: 600, fontSize: '1.2rem', mb: 0.5 }}>
-        Garmin sync via intervals.icu
-      </Typography>
+    <Paper variant="outlined" sx={{ p: 2, mb: 1.5, ...enter(index) }}>
+      <CardTitle sx={{ mb: 0.5 }}>Garmin sync via intervals.icu</CardTitle>
 
       {status === undefined ? (
         <LinearProgress sx={{ my: 2, borderRadius: 1 }} />

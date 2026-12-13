@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -7,10 +8,9 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { useSetAtom } from 'jotai';
-import { useState } from 'react';
-import { programAtom } from '../atoms';
 import { parseProgram } from '@runner/core';
+import { useSetAtom } from 'jotai';
+import { programAtom } from '../atoms';
 
 interface ImportProgramDialogProps {
   open: boolean;
@@ -43,7 +43,9 @@ export default function ImportProgramDialog({ open, onClose }: ImportProgramDial
   return (
     <Dialog open={open} onClose={handleClose} fullWidth maxWidth="xs">
       <DialogTitle>Import program from text</DialogTitle>
-      <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '16px !important' }}>
+      <DialogContent
+        sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '16px !important' }}
+      >
         <TextField
           label="Program text"
           placeholder="e.g. 4x4:00@184"
@@ -65,12 +67,12 @@ export default function ImportProgramDialog({ open, onClose }: ImportProgramDial
           </Typography>
         )}
         <Typography variant="caption" color="text.secondary">
-          Format: <strong>NxMM:SS@BPM</strong> — e.g. <em>4x4:00@184</em> means 4 intervals of
-          4 min at 184 BPM, surrounded by 10 min warmup and cooldown.
+          Format: <strong>NxMM:SS@BPM</strong> — e.g. <em>4x4:00@184</em> means 4 intervals of 4 min
+          at 184 BPM, surrounded by 10 min warmup and cooldown.
         </Typography>
       </DialogContent>
       <DialogActions>
-        <Button onClick={handleClose} color="secondary">
+        <Button onClick={handleClose} variant="glass">
           Cancel
         </Button>
         <Button onClick={handleConfirm} variant="contained" color="primary" disabled={!text.trim()}>

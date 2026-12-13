@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, ReactNode, useEffect, useState } from 'react';
+import { ReactNode, memo, useEffect, useState } from 'react';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import DirectionsRunRoundedIcon from '@mui/icons-material/DirectionsRunRounded';
 import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded';
@@ -16,6 +16,8 @@ import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
 import { useAtomValue } from 'jotai';
 import Link from 'next/link';
+import BleManager from './BleManager';
+import HeartRateManager from './HeartRateManager';
 import { heartRateAtom, isRunningAtom, stagesAtom, temporaryProgramAtom } from './atoms';
 import AppUpdateBanner from './base/AppUpdateBanner';
 import BluetoothNotice, { isBluetoothBlocked } from './base/BluetoothNotice';
@@ -24,7 +26,6 @@ import InstallAppBanner from './base/InstallAppBanner';
 import Page from './base/Page';
 import SpeedControllerPicker from './base/SpeedControllerPicker';
 import StageStrip from './base/StageStrip';
-import BleManager from './BleManager';
 import { isChooserCancelled, useBluetoothAvailability } from './ble/bluetoothAvailability';
 import {
   useHeartRateConnected,
@@ -32,7 +33,6 @@ import {
   useTreadmillConnected,
   useTreadmillRemembered,
 } from './ble/useDeviceConnection';
-import HeartRateManager from './HeartRateManager';
 import { displayFont, enter, pressable, tokens } from './theme';
 import { activeProgramNameAtom } from './userData';
 import ScanWatchButton from './watch/ScanWatchButton';
@@ -312,7 +312,11 @@ function BleConnector() {
           </Box>
         ) : programName ? (
           <>
-            <Typography variant="h5" component="h2" sx={{ fontSize: '1.9rem', mb: 1 }}>
+            <Typography
+              variant="h5"
+              component="h2"
+              sx={{ fontSize: '1.9rem', mb: 1, overflowWrap: 'anywhere' }}
+            >
               {programName}
             </Typography>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 2 }}>

@@ -1,7 +1,6 @@
 'use client';
 
 import { ReactElement, useEffect, useState } from 'react';
-import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import BluetoothDisabledRoundedIcon from '@mui/icons-material/BluetoothDisabledRounded';
 import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded';
 import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
@@ -11,13 +10,12 @@ import StopRoundedIcon from '@mui/icons-material/StopRounded';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { useAtomValue } from 'jotai';
-import Link from 'next/link';
 import { isPausedAtom, runningStateAtom, stagesAtom } from '../atoms';
 import ActionBar from '../base/ActionBar';
+import BackButton from '../base/BackButton';
 import BluetoothNotice, { isBluetoothBlocked } from '../base/BluetoothNotice';
 import { useBluetoothAvailability } from '../ble/bluetoothAvailability';
 import { syncToneIcon, useSyncSummary } from '../offline/SyncIndicator';
@@ -114,15 +112,7 @@ export default function Run() {
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, flexShrink: 0 }}>
-          <IconButton
-            component={Link}
-            href="/"
-            aria-label="Back"
-            disabled={runningState.running}
-            sx={{ ...glass, width: 40, height: 40, '&.Mui-disabled': { opacity: 0.35 } }}
-          >
-            <ArrowBackRoundedIcon fontSize="small" />
-          </IconButton>
+          <BackButton to="/" disabled={runningState.running} />
           <Typography
             variant="overline"
             sx={{ flex: 1, textAlign: 'center', color: 'text.secondary' }}
@@ -155,7 +145,7 @@ export default function Run() {
             severity="info"
             variant="outlined"
             icon={<BluetoothDisabledRoundedIcon />}
-            sx={{ borderRadius: '16px', mb: 1.5, flexShrink: 0 }}
+            sx={{ mb: 1.5, flexShrink: 0 }}
           >
             The treadmill is off, so the run is paused where you left off. Switch it on and press
             Resume.

@@ -1,7 +1,7 @@
 'use client';
 
-import type { StageType } from '@runner/core';
 import { alpha, createTheme } from '@mui/material/styles';
+import type { StageType } from '@runner/core';
 
 declare module '@mui/material/Button' {
   interface ButtonPropsVariantOverrides {
@@ -199,6 +199,10 @@ const theme = createTheme({
         },
       },
     },
+    // Every dialog's buttons sit on the same inset as its content (24px) with room below.
+    MuiDialogActions: {
+      styleOverrides: { root: { padding: '8px 24px 20px' } },
+    },
     MuiDialogTitle: {
       styleOverrides: { root: { fontFamily: displayFont, fontWeight: 700, fontSize: '1.5rem' } },
     },
@@ -247,7 +251,7 @@ const theme = createTheme({
       styleOverrides: { root: { backgroundColor: 'rgba(255, 255, 255, 0.06)' } },
     },
     MuiAlert: {
-      styleOverrides: { root: { borderRadius: 14 } },
+      styleOverrides: { root: { borderRadius: 16 } },
     },
   },
 });

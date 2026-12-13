@@ -6,14 +6,16 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
-import Typography from '@mui/material/Typography';
 import { applyFilter, resolveRange } from '@runner/core';
 import { useAtomValue } from 'jotai';
 import Link from 'next/link';
 import EmptyState from '../base/EmptyState';
 import Page from '../base/Page';
+import SectionTitle from '../base/SectionTitle';
 import { enter } from '../theme';
 import CalendarHeatmap from './CalendarHeatmap';
+import StatsFilterBar, { NoFilterMatch } from './StatsFilterBar';
+import { KpiTiles, PredictionsCard, RecordsCard } from './Summary';
 import {
   AdherencePanel,
   CadencePanel,
@@ -30,7 +32,6 @@ import {
   YearComparePanel,
   ZonesPanel,
 } from './panels';
-import StatsFilterBar from './StatsFilterBar';
 import {
   firstDayOf,
   statsFilterAtom,
@@ -39,7 +40,6 @@ import {
   useStatsActivities,
   yearsOf,
 } from './statsState';
-import { KpiTiles, PredictionsCard, RecordsCard, SectionTitle } from './Summary';
 import { useHrAnchors } from './useHrAnchors';
 
 const grid = {
@@ -79,7 +79,7 @@ const StatsContent = memo(function StatsContent() {
 
   if (!all) {
     return (
-      <Page eyebrow="Your training" title="Stats" maxWidth={900}>
+      <Page eyebrow="Your training" title="Stats" width="wide">
         {[0, 1, 2].map((i) => (
           <Skeleton key={i} variant="rounded" height={160} sx={{ mb: 1.5, borderRadius: '20px' }} />
         ))}
@@ -89,7 +89,7 @@ const StatsContent = memo(function StatsContent() {
 
   if (all.length === 0) {
     return (
-      <Page eyebrow="Your training" title="Stats" maxWidth={900}>
+      <Page eyebrow="Your training" title="Stats" width="wide">
         <EmptyState
           icon={<InsightsRoundedIcon />}
           title="Nothing to analyse yet"
@@ -108,14 +108,12 @@ const StatsContent = memo(function StatsContent() {
     <Page
       eyebrow={`${list.length} ${list.length === 1 ? 'run' : 'runs'}`}
       title="Stats"
-      maxWidth={900}
+      width="wide"
     >
       <StatsFilterBar atom={statsFilterAtom} years={years} earliest={firstDayOf(all)} />
 
       {list.length === 0 ? (
-        <Paper variant="outlined" sx={{ p: 3, ...enter(1) }}>
-          <Typography color="text.secondary">No runs match these filters.</Typography>
-        </Paper>
+        <NoFilterMatch atom={statsFilterAtom} />
       ) : (
         <>
           <KpiTiles list={list} previous={previous} nowLocalMs={now} />

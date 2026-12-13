@@ -26,6 +26,7 @@ import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
 import { Stage, Timespan } from '@runner/core';
 import { useAtomValue } from 'jotai';
+import { statLabelSx as labelSx } from '../../base/StatTile';
 import useFitPriority from '../useFitPriority';
 import Timer from './Timer/Timer';
 
@@ -39,14 +40,6 @@ const OPTIONAL_SECTION_COUNT = 6;
 /** Timer ring size (rem) — see `timerFullSize` below. */
 const TIMER_SIZE_FULL = 18;
 const TIMER_SIZE_COMPACT = 11;
-
-const labelSx = {
-  fontSize: '0.68rem',
-  fontWeight: 600,
-  letterSpacing: '0.16em',
-  textTransform: 'uppercase',
-  color: tokens.textMuted,
-} as const;
 
 function formatClock(t: Timespan): string {
   return t.toString(t.totalSeconds >= 3600 ? 'hh:mm:ss' : 'mm:ss');
@@ -117,7 +110,11 @@ function Metric(
           sx={{
             fontFamily: displayFont,
             fontWeight: 700,
-            fontSize: 'clamp(2.1rem, 11vw, 2.9rem)',
+            // A clock past an hour (h:mm:ss) would be clipped at the big size on a phone.
+            fontSize:
+              String(props.value).length > 5
+                ? 'clamp(1.6rem, 7.5vw, 2.4rem)'
+                : 'clamp(2.1rem, 11vw, 2.9rem)',
             lineHeight: 1,
             whiteSpace: 'nowrap',
           }}

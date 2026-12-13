@@ -15,15 +15,18 @@ import { useAtom, useSetAtom } from 'jotai';
 import _ from 'lodash';
 import { programAtom } from '../atoms';
 import ActionBar from '../base/ActionBar';
+import CardTitle from '../base/CardTitle';
 import Page from '../base/Page';
 import SegmentedControl from '../base/SegmentedControl';
 import { displayFont, enter, glass, stageTypeColor, stageTypeName, tokens } from '../theme';
-import { editingSectionAtom } from './atoms';
 import LiveTimePicker from './LiveTimePicker';
+import { editingSectionAtom } from './atoms';
 
 const STAGE_TYPES: StageType[] = ['simple', 'sprint', 'regeneration'];
 
-function StageEdit(props: Readonly<{ stage: Stage; index: number; onStageChanged?: (stage: Stage) => void }>) {
+function StageEdit(
+  props: Readonly<{ stage: Stage; index: number; onStageChanged?: (stage: Stage) => void }>
+) {
   const [stage, setStage] = useState(props.stage);
 
   useEffect(() => {
@@ -40,7 +43,7 @@ function StageEdit(props: Readonly<{ stage: Stage; index: number; onStageChanged
             ...prev,
             speedType: 'bmp',
             bmp: prev.speedType === 'bmp' ? prev.bmp : 142,
-          } satisfies Stage)
+          }) satisfies Stage
       );
     } else {
       setStage((prev) => ({
@@ -66,9 +69,7 @@ function StageEdit(props: Readonly<{ stage: Stage; index: number; onStageChanged
         ...enter(props.index + 1),
       }}
     >
-      <Typography sx={{ fontFamily: displayFont, fontWeight: 700, fontSize: '1.2rem' }}>
-        Step {props.index + 1}
-      </Typography>
+      <CardTitle sx={{ mb: 0 }}>Step {props.index + 1}</CardTitle>
 
       <SegmentedControl
         aria-label="Stage type"
@@ -102,7 +103,7 @@ function StageEdit(props: Readonly<{ stage: Stage; index: number; onStageChanged
                 duration: Timespan.fromHours(e.hour())
                   .add(Timespan.fromMinutes(e.minute()))
                   .add(Timespan.fromSeconds(e.second())),
-              } satisfies Stage)
+              }) satisfies Stage
           );
         }}
       />
@@ -131,7 +132,7 @@ function StageEdit(props: Readonly<{ stage: Stage; index: number; onStageChanged
                   type: prev.type,
                   bmp: Number(e.target.value),
                   speedType: 'bmp',
-                } satisfies Stage)
+                }) satisfies Stage
             )
           }
         />
@@ -173,7 +174,14 @@ function MultiplyStageEdit() {
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       <Paper
         variant="outlined"
-        sx={{ p: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, ...enter(0) }}
+        sx={{
+          p: 2,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 2,
+          ...enter(0),
+        }}
       >
         <Box>
           <Typography sx={{ fontWeight: 600 }}>Repeat</Typography>
@@ -187,7 +195,15 @@ function MultiplyStageEdit() {
           value={stage.times}
           onChange={(e) => setStage(() => ({ ...stage, times: Number(e.target.value) }))}
           slotProps={{ htmlInput: { inputMode: 'numeric', 'aria-label': 'Repeat count' } }}
-          sx={{ width: 96, '& input': { fontFamily: displayFont, fontWeight: 700, fontSize: '1.2rem', textAlign: 'center' } }}
+          sx={{
+            width: 96,
+            '& input': {
+              fontFamily: displayFont,
+              fontWeight: 700,
+              fontSize: '1.2rem',
+              textAlign: 'center',
+            },
+          }}
         />
       </Paper>
 
@@ -250,7 +266,12 @@ export default function EditStage() {
   const isExisting = editingStage.index !== null;
 
   return (
-    <Page eyebrow="Program builder" title={isExisting ? 'Edit block' : 'New block'}>
+    <Page
+      eyebrow="Program builder"
+      title={isExisting ? 'Edit block' : 'New block'}
+      back={() => setEditingStage(undefined)}
+      backLabel="Back to the program"
+    >
       <Box component="form" onSubmit={handleSubmit}>
         <MultiplyStageEdit />
 

@@ -62,7 +62,7 @@ export default function LinkDialog({
           </List>
         )}
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2.5 }}>
+      <DialogActions>
         {linked && (
           <Button color="error" onClick={onUnlink} sx={{ mr: 'auto' }}>
             Unlink

@@ -1,23 +1,23 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import DirectionsRunRoundedIcon from '@mui/icons-material/DirectionsRunRounded';
 import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded';
 import FileDownloadRoundedIcon from '@mui/icons-material/FileDownloadRounded';
+import SearchOffRoundedIcon from '@mui/icons-material/SearchOffRounded';
 import SsidChartRoundedIcon from '@mui/icons-material/SsidChartRounded';
 import TerrainRoundedIcon from '@mui/icons-material/TerrainRounded';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
-import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import IconButton from '@mui/material/IconButton';
 import Paper from '@mui/material/Paper';
+import Skeleton from '@mui/material/Skeleton';
 import Snackbar from '@mui/material/Snackbar';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -27,20 +27,23 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
-import { analyzeRun, calculateStages, Timespan, toSeries } from '@runner/core';
+import { Timespan, analyzeRun, calculateStages, toSeries } from '@runner/core';
 import axios from 'axios';
 import { useAtomValue } from 'jotai';
-import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
+import CardTitle from '../../base/CardTitle';
 import ChartCard from '../../base/ChartCard';
+import DetailSkeleton from '../../base/DetailSkeleton';
+import EmptyState from '../../base/EmptyState';
 import Page from '../../base/Page';
 import ProgressRing from '../../base/ProgressRing';
 import { SpeedControllerBadge } from '../../base/SpeedControllerPicker';
 import StatTile, { statLabelSx as labelSx } from '../../base/StatTile';
 import { writes } from '../../offline/requests';
 import { enqueueWrite } from '../../offline/sync';
-import { displayFont, enter, glass, stageTypeColor, stageTypeName, tokens } from '../../theme';
-import { cacheRunDetail, removeRunFromCache, runDetailsAtom, type RunRow } from '../../userData';
+import { displayFont, enter, stageTypeColor, stageTypeName, tokens } from '../../theme';
+import { type RunRow, cacheRunDetail, removeRunFromCache, runDetailsAtom } from '../../userData';
+import WatchCard from './WatchCard';
 import DeviationChart from './charts/DeviationChart';
 import HeartRateChart from './charts/HeartRateChart';
 import HrBucketsChart from './charts/HrBucketsChart';
@@ -48,7 +51,6 @@ import InclineChart from './charts/InclineChart';
 import SpeedChart from './charts/SpeedChart';
 import type { StageBand } from './charts/stageShadingPlugin';
 import { exportRun } from './exportRun';
-import WatchCard from './WatchCard';
 
 function stageTargetLabel(stage: {
   speedType?: 'bmp' | 'tempo';
@@ -163,32 +165,24 @@ export default function RunDetailPage() {
     }
   };
 
-  const backButton = (
-    <IconButton
-      component={Link}
-      href="/runs"
-      aria-label="Back to history"
-      sx={{ ...glass, width: 40, height: 40 }}
-    >
-      <ArrowBackRoundedIcon fontSize="small" />
-    </IconButton>
-  );
+  const backProps = { back: '/runs', backLabel: 'Back to history', width: 'wide' } as const;
 
   if (loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
-        <CircularProgress />
-      </Box>
+      <Page {...backProps} eyebrow=" " title={<Skeleton width="60%" />}>
+        <DetailSkeleton />
+      </Page>
     );
   }
 
   if (notFound || !row || !analysis) {
     return (
-      <Page maxWidth={900}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 1 }}>
-          {backButton}
-          <Typography color="text.secondary">Run not found.</Typography>
-        </Box>
+      <Page {...backProps} eyebrow="History" title="Run not found">
+        <EmptyState
+          icon={<SearchOffRoundedIcon />}
+          title="This run doesn't exist"
+          text="It may have been deleted, or the link is wrong."
+        />
       </Page>
     );
   }
@@ -199,36 +193,34 @@ export default function RunDetailPage() {
   const startedAt = new Date(record.startedAt);
 
   return (
-    <Page maxWidth={900}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 1, mb: 2.5 }}>
-        {backButton}
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="overline" component="p" sx={{ color: 'primary.main' }}>
-            {startedAt.toLocaleDateString(undefined, { weekday: 'long' })}
-          </Typography>
-          <Typography variant="h5" component="h1" sx={{ fontSize: '1.7rem' }}>
-            {startedAt.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
-          </Typography>
-        </Box>
-        <IconButton
-          onClick={handleExport}
-          disabled={exporting}
-          title="Export run as JSON"
-          sx={{ color: 'text.secondary' }}
-        >
-          <FileDownloadRoundedIcon />
-        </IconButton>
-        <IconButton
-          onClick={() => setDeleteOpen(true)}
-          title="Delete run"
-          sx={{ color: 'text.secondary' }}
-        >
-          <DeleteOutlineRoundedIcon />
-        </IconButton>
-      </Box>
-
+    <Page
+      {...backProps}
+      eyebrow={startedAt.toLocaleDateString(undefined, { weekday: 'long' })}
+      title={startedAt.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+      action={
+        <>
+          <IconButton
+            onClick={handleExport}
+            disabled={exporting}
+            title="Export run as JSON"
+            aria-label="Export run as JSON"
+            sx={{ color: 'text.secondary' }}
+          >
+            <FileDownloadRoundedIcon />
+          </IconButton>
+          <IconButton
+            onClick={() => setDeleteOpen(true)}
+            title="Delete run"
+            aria-label="Delete run"
+            sx={{ color: 'text.secondary' }}
+          >
+            <DeleteOutlineRoundedIcon />
+          </IconButton>
+        </>
+      }
+    >
       {noData ? (
-        <Paper variant="outlined" sx={{ p: 3 }}>
+        <Paper variant="outlined" sx={{ p: 2 }}>
           <Typography color="text.secondary">
             No telemetry was recorded for this run (it may have been stopped immediately, or the app
             was closed before any data could be saved).
@@ -294,12 +286,17 @@ export default function RunDetailPage() {
                   km
                 </Typography>
               </Box>
-              <Box sx={{ display: 'flex', gap: 3, mt: 1.5 }}>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 3, rowGap: 1, mt: 1.5 }}>
                 <Box>
                   <Typography sx={labelSx}>Duration</Typography>
                   <Typography
                     className="tabular"
-                    sx={{ fontFamily: displayFont, fontWeight: 700, fontSize: '1.4rem' }}
+                    sx={{
+                      fontFamily: displayFont,
+                      fontWeight: 700,
+                      fontSize: '1.4rem',
+                      whiteSpace: 'nowrap',
+                    }}
                   >
                     {Timespan.fromSeconds(summary.durationSeconds).toString(
                       summary.durationSeconds < 3600 ? 'mm:ss' : 'hh:mm:ss'
@@ -310,7 +307,12 @@ export default function RunDetailPage() {
                   <Typography sx={labelSx}>Avg pace</Typography>
                   <Typography
                     className="tabular"
-                    sx={{ fontFamily: displayFont, fontWeight: 700, fontSize: '1.4rem' }}
+                    sx={{
+                      fontFamily: displayFont,
+                      fontWeight: 700,
+                      fontSize: '1.4rem',
+                      whiteSpace: 'nowrap',
+                    }}
                   >
                     {summary.avgPace ? `${summary.avgPace.toString('mm:ss')} /km` : '—'}
                   </Typography>
@@ -384,11 +386,11 @@ export default function RunDetailPage() {
               mb: 1.5,
             }}
           >
-            <ChartCard title="Heart rate vs. target" wide index={5} deferIndex={0}>
+            <ChartCard title="Heart rate vs. target" wide index={6} deferIndex={0}>
               <HeartRateChart series={series} stageBands={analysis.stageBands} />
             </ChartCard>
             {summary.hrTarget && (
-              <ChartCard title="Deviation from target" index={6} deferIndex={1}>
+              <ChartCard title="Deviation from target" index={7} deferIndex={1}>
                 <DeviationChart series={series} stageBands={analysis.stageBands} />
               </ChartCard>
             )}
@@ -396,27 +398,23 @@ export default function RunDetailPage() {
               <ChartCard
                 title="Time per heart rate zone"
                 wide={!summary.hrTarget}
-                index={7}
+                index={8}
                 deferIndex={2}
               >
                 <HrBucketsChart buckets={summary.hrBuckets} />
               </ChartCard>
             )}
-            <ChartCard title="Speed" index={8} deferIndex={3}>
+            <ChartCard title="Speed" index={9} deferIndex={3}>
               <SpeedChart series={series} stageBands={analysis.stageBands} />
             </ChartCard>
-            <ChartCard title="Incline" index={9} deferIndex={4}>
+            <ChartCard title="Incline" index={10} deferIndex={4}>
               <InclineChart series={series} />
             </ChartCard>
           </Box>
 
           {stages && stages.length > 0 && summary.stages.length > 0 && (
-            <Paper variant="outlined" sx={{ overflow: 'hidden', ...enter(10) }}>
-              <Typography
-                sx={{ fontFamily: displayFont, fontWeight: 600, fontSize: '1.15rem', p: 2, pb: 1 }}
-              >
-                Stages
-              </Typography>
+            <Paper variant="outlined" sx={{ overflow: 'hidden', ...enter(11) }}>
+              <CardTitle sx={{ p: 2, pb: 1, mb: 0 }}>Stages</CardTitle>
               <TableContainer sx={{ overflowX: 'auto' }}>
                 <Table size="small">
                   <TableHead>
@@ -499,7 +497,7 @@ export default function RunDetailPage() {
         <DialogContent>
           <Typography color="text.secondary">This cannot be undone.</Typography>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+        <DialogActions>
           <Button variant="glass" onClick={() => setDeleteOpen(false)}>
             Cancel
           </Button>

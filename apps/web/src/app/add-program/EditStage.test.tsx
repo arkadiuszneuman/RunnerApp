@@ -1,13 +1,13 @@
-import { afterEach, describe, expect, it } from 'vitest';
 import { ThemeProvider } from '@mui/material/styles';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { type MultiplyStage, Timespan } from '@runner/core';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import dayjs from 'dayjs';
 import objectSupport from 'dayjs/plugin/objectSupport';
 import { Provider, useAtomValue } from 'jotai';
 import { createStore } from 'jotai/vanilla';
+import { afterEach, describe, expect, it } from 'vitest';
 import { programAtom, programInternalAtom } from '../atoms';
 import theme from '../theme';
 import EditStage from './EditStage';
@@ -19,8 +19,14 @@ dayjs.extend(objectSupport);
 /** As parseProgram (Import) and the watch scan produce them: blocks without an id. */
 function importedProgram(): MultiplyStage[] {
   return [
-    { times: 1, stages: [{ type: 'simple', speedType: 'bmp', bmp: 140, duration: Timespan.fromMinutes(10) }] },
-    { times: 4, stages: [{ type: 'sprint', speedType: 'bmp', bmp: 175, duration: Timespan.fromMinutes(2) }] },
+    {
+      times: 1,
+      stages: [{ type: 'simple', speedType: 'bmp', bmp: 140, duration: Timespan.fromMinutes(10) }],
+    },
+    {
+      times: 4,
+      stages: [{ type: 'sprint', speedType: 'bmp', bmp: 175, duration: Timespan.fromMinutes(2) }],
+    },
   ];
 }
 
@@ -47,7 +53,9 @@ function renderBuilder() {
 
 afterEach(cleanup);
 
-describe('editing a program block', () => {
+// The first render pulls in MUI's date pickers cold: ~3 s alone, past the 5 s default once the
+// whole suite runs in parallel (it timed out that way on main too).
+describe('editing a program block', { timeout: 20_000 }, () => {
   it('updates a block without an id in place instead of adding a copy', () => {
     const store = renderBuilder();
 
@@ -79,7 +87,12 @@ describe('editing a program block', () => {
     act(() =>
       store.set(editingSectionAtom, {
         index: null,
-        block: { times: 1, stages: [{ type: 'simple', speedType: 'bmp', bmp: 142, duration: Timespan.fromMinutes(5) }] },
+        block: {
+          times: 1,
+          stages: [
+            { type: 'simple', speedType: 'bmp', bmp: 142, duration: Timespan.fromMinutes(5) },
+          ],
+        },
       })
     );
 

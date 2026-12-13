@@ -8,9 +8,10 @@ import Button from '@mui/material/Button';
 import LinearProgress from '@mui/material/LinearProgress';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
+import CardTitle from '../base/CardTitle';
 import { ACCEPTED_IMPORT_TYPES } from '../import/fitFiles';
 import type { ImportProgress } from '../import/runImport';
-import { displayFont, enter } from '../theme';
+import { enter } from '../theme';
 import { forgetActivityDetails, refreshActivities } from '../userData';
 
 function summary(p: ImportProgress): string {
@@ -44,10 +45,8 @@ export default function ImportFilesCard({ index }: Readonly<{ index: number }>) 
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: 2.5, mb: 1.5, ...enter(index) }}>
-      <Typography sx={{ fontFamily: displayFont, fontWeight: 600, fontSize: '1.2rem', mb: 0.5 }}>
-        Import from Garmin files
-      </Typography>
+    <Paper variant="outlined" sx={{ p: 2, mb: 1.5, ...enter(index) }}>
+      <CardTitle sx={{ mb: 0.5 }}>Import from Garmin files</CardTitle>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
         Upload <b>.fit</b> files or zips of them. For one run: open it in Garmin Connect, ⚙ →{' '}
         <i>Export Original</i>. For your whole history: Garmin account → <i>Data Management</i> →{' '}

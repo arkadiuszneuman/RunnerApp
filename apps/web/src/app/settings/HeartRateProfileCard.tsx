@@ -1,17 +1,18 @@
 'use client';
 
 import { useState } from 'react';
+import { type AthleteProfile, MAX_HR_RANGE, RESTING_HR_RANGE } from '@/lib/athleteProfile';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Paper from '@mui/material/Paper';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useAtomValue } from 'jotai';
-import { MAX_HR_RANGE, RESTING_HR_RANGE, type AthleteProfile } from '@/lib/athleteProfile';
+import CardTitle from '../base/CardTitle';
 import { writes } from '../offline/requests';
 import { enqueueWrite } from '../offline/sync';
 import { store } from '../store';
-import { displayFont, enter } from '../theme';
+import { enter } from '../theme';
 import { activitiesAtom, athleteProfileAtom, runsAtom } from '../userData';
 
 const parse = (text: string, range: { min: number; max: number }) => {
@@ -63,10 +64,8 @@ function ProfileForm({
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: 2.5, mb: 1.5, ...enter(index) }}>
-      <Typography sx={{ fontFamily: displayFont, fontWeight: 600, fontSize: '1.2rem', mb: 0.5 }}>
-        Heart-rate profile
-      </Typography>
+    <Paper variant="outlined" sx={{ p: 2, mb: 1.5, ...enter(index) }}>
+      <CardTitle sx={{ mb: 0.5 }}>Heart-rate profile</CardTitle>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         Used for heart-rate zones, training load and race predictions.
         {highestSeen > 0 && ` The highest heart rate in your runs is ${highestSeen} bpm.`}

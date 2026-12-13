@@ -47,7 +47,7 @@ export default function InstallAppBanner({ sx }: Readonly<{ sx?: SxProps<Theme> 
           <CloseRoundedIcon fontSize="small" />
         </IconButton>
       }
-      sx={{ borderRadius: '16px', ...sx }}
+      sx={sx}
     >
       Get the Android app: it connects to the treadmill and heart-rate strap on its own and keeps
       the run going with the screen off.

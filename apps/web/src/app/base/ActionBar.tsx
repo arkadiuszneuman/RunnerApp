@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import Box from '@mui/material/Box';
+import { alpha } from '@mui/material/styles';
 import { glass, liteEffects, tokens } from '../theme';
 
 /** Floating, thumb-reachable action bar pinned to the bottom of the viewport. */
@@ -17,7 +18,7 @@ export default function ActionBar({ children }: Readonly<{ children: ReactNode }
         p: 1,
         borderRadius: 999,
         ...glass,
-        background: 'rgba(14, 19, 29, 0.8)',
+        background: alpha(tokens.paper, 0.8),
         [liteEffects]: { background: tokens.paper },
         boxShadow: '0 20px 50px -12px rgba(0,0,0,0.75)',
         animation: 'fade-up 500ms var(--ease-out) 150ms backwards',

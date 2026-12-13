@@ -9,9 +9,8 @@ import {
   useAndroidAppVersion,
   useInstallPlatform,
 } from '../androidApp';
-import { displayFont, enter } from '../theme';
-
-const titleSx = { fontFamily: displayFont, fontWeight: 600, fontSize: '1.2rem', mb: 0.5 };
+import CardTitle from '../base/CardTitle';
+import { enter } from '../theme';
 
 /**
  * The Android app (apps/android): in a browser, its download link; inside the app, the installed
@@ -26,8 +25,8 @@ export default function InstallAppCard({ index }: Readonly<{ index: number }>) {
     if (!version) return null;
     const { installed, update } = version;
     return (
-      <Paper variant="outlined" sx={{ p: 2.5, mb: 1.5, ...enter(index) }}>
-        <Typography sx={titleSx}>Android app</Typography>
+      <Paper variant="outlined" sx={{ p: 2, mb: 1.5, ...enter(index) }}>
+        <CardTitle sx={{ mb: 0.5 }}>Android app</CardTitle>
         <Typography variant="body2" color="text.secondary" sx={{ mb: update ? 1.5 : 0 }}>
           Version {installed.versionName}.{' '}
           {update
@@ -43,8 +42,8 @@ export default function InstallAppCard({ index }: Readonly<{ index: number }>) {
     );
   }
   return (
-    <Paper variant="outlined" sx={{ p: 2.5, mb: 1.5, ...enter(index) }}>
-      <Typography sx={titleSx}>Android app</Typography>
+    <Paper variant="outlined" sx={{ p: 2, mb: 1.5, ...enter(index) }}>
+      <CardTitle sx={{ mb: 0.5 }}>Android app</CardTitle>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
         Same app, but it connects to the treadmill and heart-rate strap on its own and keeps the run
         going with the screen off.{' '}

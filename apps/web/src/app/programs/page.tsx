@@ -14,10 +14,10 @@ import DialogTitle from '@mui/material/DialogTitle';
 import IconButton from '@mui/material/IconButton';
 import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
+import Snackbar from '@mui/material/Snackbar';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
-import Snackbar from '@mui/material/Snackbar';
 import { useAtom, useAtomValue } from 'jotai';
 import { useRouter } from 'next/navigation';
 import { activeProgramIdAtom, temporaryProgramAtom } from '../atoms';
@@ -27,16 +27,16 @@ import PulseDot from '../base/PulseDot';
 import { writes } from '../offline/requests';
 import { enqueueWrite } from '../offline/sync';
 import { store } from '../store';
-import { displayFont, ENTER_DURATION_MS, enter, enterDelayMs, pressable, tokens } from '../theme';
+import { ENTER_DURATION_MS, displayFont, enter, enterDelayMs, pressable, tokens } from '../theme';
 import {
-  activateProgram,
   EMPTY_PROGRAM,
+  type ProgramSummary,
+  activateProgram,
   loadProgramData,
   programsAtom,
   removeProgramFromCache,
   setProgramFromServer,
   upsertProgram,
-  type ProgramSummary,
 } from '../userData';
 
 // Next.js (cacheComponents) keeps this tab mounted but hidden while another one is shown, and
@@ -132,14 +132,18 @@ const ProgramsContent = memo(function ProgramsContent() {
       eyebrow={loading ? 'Library' : `${programs.length} saved`}
       title="Programs"
       action={
-        <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={() => setCreateOpen(true)}>
+        <Button
+          variant="contained"
+          startIcon={<AddRoundedIcon />}
+          onClick={() => setCreateOpen(true)}
+        >
           New
         </Button>
       }
     >
       {loading &&
         [0, 1, 2].map((i) => (
-          <Skeleton key={i} variant="rounded" height={76} sx={{ mb: 1.25, borderRadius: '20px' }} />
+          <Skeleton key={i} variant="rounded" height={72} sx={{ mb: 1.25, borderRadius: '20px' }} />
         ))}
 
       {!loading && programs.length === 0 && (
@@ -148,7 +152,11 @@ const ProgramsContent = memo(function ProgramsContent() {
           title="No programs yet"
           text="Create a program to plan your intervals, heart-rate targets and tempo runs."
           action={
-            <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={() => setCreateOpen(true)}>
+            <Button
+              variant="contained"
+              startIcon={<AddRoundedIcon />}
+              onClick={() => setCreateOpen(true)}
+            >
               Create program
             </Button>
           }
@@ -220,7 +228,7 @@ const ProgramsContent = memo(function ProgramsContent() {
                   fontFamily: displayFont,
                   fontWeight: 700,
                   fontSize: '1.4rem',
-                  color: active ? '#0b1200' : tokens.text,
+                  color: active ? 'primary.contrastText' : tokens.text,
                   background: active
                     ? `linear-gradient(135deg, ${tokens.volt}, ${tokens.cyan})`
                     : tokens.surfaceHover,
@@ -258,6 +266,7 @@ const ProgramsContent = memo(function ProgramsContent() {
               <IconButton
                 size="small"
                 title="Edit"
+                sx={{ color: 'text.secondary' }}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleEdit(p.id);
@@ -294,8 +303,14 @@ const ProgramsContent = memo(function ProgramsContent() {
             sx={{ mt: 1 }}
           />
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2.5 }}>
-          <Button variant="glass" onClick={() => { setCreateOpen(false); setNewName(''); }}>
+        <DialogActions>
+          <Button
+            variant="glass"
+            onClick={() => {
+              setCreateOpen(false);
+              setNewName('');
+            }}
+          >
             Cancel
           </Button>
           <Button variant="contained" onClick={handleCreate} disabled={!newName.trim() || creating}>
@@ -320,7 +335,7 @@ const ProgramsContent = memo(function ProgramsContent() {
             Delete &ldquo;{deleteTarget?.name}&rdquo;? This cannot be undone.
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+        <DialogActions>
           <Button variant="glass" onClick={() => setDeleteTarget(null)}>
             Cancel
           </Button>

@@ -1,7 +1,9 @@
 'use client';
 
+import type { SetStateAction } from 'react';
 import FilterAltOffRoundedIcon from '@mui/icons-material/FilterAltOffRounded';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import MenuItem from '@mui/material/MenuItem';
@@ -12,9 +14,9 @@ import {
   type RangePreset,
   type StatsFilter,
 } from '@runner/core';
-import { useAtom, type WritableAtom } from 'jotai';
-import type { SetStateAction } from 'react';
+import { type WritableAtom, useAtom, useSetAtom } from 'jotai';
 import { sportLabel } from '../activities/format';
+import EmptyState from '../base/EmptyState';
 import DateRangeFields from './DateRangeFields';
 
 const RANGES: { value: RangePreset; label: string }[] = [
@@ -148,5 +150,25 @@ export default function StatsFilterBar({
         })}
       </Box>
     </Box>
+  );
+}
+
+/** What History and Stats show when the filters leave nothing — the same card on both. */
+export function NoFilterMatch({
+  atom,
+  defaults = DEFAULT_STATS_FILTER,
+}: Readonly<{ atom: FilterAtom; defaults?: StatsFilter }>) {
+  const setFilter = useSetAtom(atom);
+  return (
+    <EmptyState
+      icon={<FilterAltOffRoundedIcon />}
+      title="No runs match these filters"
+      text="Try a longer period or fewer filters."
+      action={
+        <Button variant="glass" onClick={() => setFilter(defaults)}>
+          Clear filters
+        </Button>
+      }
+    />
   );
 }
